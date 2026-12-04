@@ -1,0 +1,97 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# gogocoin Configuration Example
+# Copy to config.yaml and set environment variables:
+#   export BITFLYER_API_KEY="your_key"
+#   export BITFLYER_API_SECRET="your_secret"
+
+app:
+  name: "gogocoin"
+
+api:
+  endpoint: "https://api.bitflyer.com"
+  websocket_endpoint: "wss://ws.lightstream.bitflyer.com/json-rpc"
+  credentials:
+    api_key: ${BITFLYER_API_KEY}
+    api_secret: ${BITFLYER_API_SECRET}
+  timeout: 30s
+  retry_count: 3
+  rate_limit:
+    requests_per_minute: 50
+
+trading:
+  initial_balance: 1000
+  fee_rate: 0.0015
+  symbols:
+    - "XRP_JPY"  # Recommended for low-budget trading (min 1 XRP)
+    # - "XLM_JPY"  # Low-budget option (min 10 XLM, requires order_notional >= 280)
+    # - "ETH_JPY"  # Higher volatility (min 0.01 ETH, requires order_notional >= 5000)
+  strategy:
+    name: "scalping"
+  risk_management:
+    max_total_loss_percent: 50.0
+    max_trade_loss_percent: 10.0
+    max_daily_loss_percent: 30.0
+    max_trade_amount_percent: 80.0
+    max_daily_trades: 100
+    min_trade_interval: 60s
+    max_open_positions_per_symbol: 1  # prevent position stacking (one BUY per symbol at a time)
+    # Optional RFC3339 timestamp. When set, max_total_loss_percent ignores trades
+    # executed before it, so a period of PnL that is known to be mis-recorded stops
+    # distorting the limit. Leave empty to use the whole trade history.
+    # pnl_epoch: "2026-08-24T00:00:00+09:00"
+    # Note: profit/loss targets are in strategy_params.scalping
+
+# Scalping Strategy
+# EMA-based scalping with configurable trade frequency
+strategy_params:
+  scalping:
+    ema_fast_period: 9        # Fast EMA period (9 bars)
+    ema_slow_period: 21       # Slow EMA period (21 bars)
+    take_profit_pct: 2.0      # 2% profit target
+    stop_loss_pct: 1.0        # 1% stop loss
+    cooldown_sec: 90          # 90 sec cooldown between trades
+    max_daily_trades: 3       # Max 3 trades per day (conservative)
+    order_notional: 200       # Order size in JPY (target notional per trade)
+    auto_scale_enabled: false # true: scale order size by current JPY balance
+    auto_scale_balance_pct: 80 # target order_notional = JPY balance * this percent
+    auto_scale_max_notional: 0 # 0 = no cap; positive value clamps scaled notional
+    fee_rate: 0.001           # 0.1% trading fee
+    # RSI filter (optional; 0 = disabled)
+    rsi_period: 0             # Set to e.g. 14 to enable RSI filter
+    rsi_overbought: 70        # Suppress BUY when RSI >= this value
+    rsi_oversold: 30          # Suppress SELL when RSI <= this value
+    # Per-symbol overrides (optional; omit to use global defaults)
+    # symbol_params:
+    #   XLM_JPY:
+    #     order_notional: 280
+
+data:
+  market_data:
+    history_days: 365
+
+ui:
+  host: "0.0.0.0"
+  port: 8080
+
+logging:
+  level: "info"
+  format: "json"
+  output: "both"
+  file_path: "./logs/gogocoin.log"
+  max_size_mb: 50
+  max_backups: 3
+  max_age_days: 7
+  categories:
+    trading: "debug"
+    api: "info"
+    strategy: "debug"
+    ui: "info"
+
+# Data retention: 1 = today only, 7 = last 7 days, 90 = last 90 days.
+# Affects trades, performance_metrics, logs, market_data, balances (one knob).
+# File logs are rotated independently by the logger (max_size_mb /
+# max_backups / max_age_days), so this value does not affect on-disk *.log
+# files. 90 days keeps the full "総損益" window visible on the dashboard and
+# still stays comfortably under ~100 MB SQLite for a typical scalping setup.
+data_retention:
+  retention_days: 90

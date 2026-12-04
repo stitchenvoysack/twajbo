@@ -1,0 +1,53 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - errcheck
+    - staticcheck
+    - govet
+    - ineffassign
+    - misspell
+    - gocritic
+  settings:
+    misspell:
+      locale: US
+    gocritic:
+      enabled-checks:
+        - hugeParam
+        - rangeValCopy
+        - nilValReturn
+  exclusions:
+    paths:
+      - ".*_mock\\.go"
+      - ".*\\.pb\\.go"
+      - "testdata/.*"
+    rules:
+      - path: "^pkg/backtest/.*\\.go$"
+        linters: [gocritic]         # backtest core import: keep runtime checks, relax style-only copies
+      - path: "_test\\.go"
+        linters: [gocritic, errcheck]  # test files: gocritic & errcheck suppressed
+      - path: "_test\\.go"
+        linters: [staticcheck]
+        text: "^QF"                    # test files: QF style suggestions suppressed
+      - text: "Statuser"
+        linters: [misspell]
+      - text: "`strat`"
+        linters: [misspell]          # strat は strategy の略（false positive）
+      - text: 'Error return value of.*[.]Close.*is not checked'
+        linters: [errcheck]          # defer Close() エラーは安全に無視
+issues:
+  # これらは v2 でも有効なまま
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+# gofmt 未整形が長期間 main に混入していた (2026-08-26 時点で 17 ファイル)。
+# 保存時整形の有無が人によって違うと差分がノイズになるため CI で固定する。
+formatters:
+  enable:
+    - gofmt

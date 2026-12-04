@@ -1,0 +1,440 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>gogocoin - トレーディングダッシュボード</title>
+    <link rel="stylesheet" href="https://unpkg.com/sleyt@latest/dist/css/index.css" />
+  </head>
+
+  <body class="bg-body">
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-checkbox" />
+
+    <div class="dashboard">
+      <!-- ── Sidebar ── -->
+      <aside class="sidebar">
+        <a href="#" class="sidebar-brand">
+          <span class="sidebar-brand-icon">G</span>
+          gogocoin
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="#" class="sidebar-link active" data-target="page-dashboard">
+            <svg class="sidebar-link-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 2L2 9h2v9h4v-5h4v5h4V9h2L10 2z" />
+            </svg>
+            ダッシュボード
+          </a>
+          <a href="#" class="sidebar-link" data-target="page-performance">
+            <svg class="sidebar-link-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M2 17V9h4v8H2zM8 17V5h4v12H8zM14 17v-6h4v6h-4z" />
+            </svg>
+            パフォーマンス
+          </a>
+          <a href="#" class="sidebar-link" data-target="page-trades">
+            <svg class="sidebar-link-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M5 3h10v2H5zM3 7h14v2H3zM1 11h18v8H1z" />
+            </svg>
+            取引履歴
+          </a>
+          <a href="#" class="sidebar-link" data-target="page-logs">
+            <svg class="sidebar-link-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 2a8 8 0 100 16A8 8 0 0010 2zM9 5h2v2H9zM9 8h2v6H9z" />
+            </svg>
+            システムログ
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div id="trading-status-badge" class="sidebar-user">
+            <div class="sidebar-user-avatar">
+              <svg class="icon-sm" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 2L2 9h2v9h4v-5h4v5h4V9h2L10 2z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs text-secondary leading-tight">取引状態</p>
+              <p class="text-sm font-semibold leading-tight">停止中</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── Main Area ── -->
+      <div class="dashboard-main">
+        <!-- Topbar -->
+        <header class="topbar">
+          <label for="sidebar-toggle" class="sidebar-toggle-label" aria-label="Toggle sidebar">☰</label>
+          <div class="flex items-center gap-2">
+            <button id="start-trading-btn" class="btn btn-success btn-sm">開始</button>
+            <button id="stop-trading-btn" class="btn btn-danger btn-sm hidden">停止</button>
+          </div>
+        </header>
+
+        <!-- Content -->
+        <div class="dashboard-content">
+
+          <!-- ── Page: Dashboard ── -->
+          <div id="page-dashboard" class="page-section">
+            <div class="mb-6">
+              <h1 class="text-2xl font-bold">ダッシュボード</h1>
+            </div>
+            <!-- Stat Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-8 gap-4 mb-6">
+              <!-- Realized-Basis Asset -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">実現ベース資産</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M3 3h14v14H3zM6 12h2v3H6zM9 9h2v6H9zM12 6h2v9h-2z" />
+                    </svg>
+                  </div>
+                  <p id="realized-asset" class="text-2xl font-bold mb-1">¥0</p>
+                  <span id="realized-asset-caption" class="text-xs text-secondary">初期資金 + 累計実現損益</span>
+                </div>
+              </div>
+              <!-- Account Valuation (Now) -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">総資産(現在推定)</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M2 4h16v12H2zM4 6v8h12V6z" />
+                    </svg>
+                  </div>
+                  <p id="account-asset" class="text-2xl font-bold mb-1">¥0</p>
+                  <span id="account-asset-caption" class="text-xs text-secondary">JPY + 保有資産の時価</span>
+                </div>
+              </div>
+              <!-- Total Realized P&L -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">累計実現損益</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M2 16L7 9l3 4 4-7 4-1V16z" />
+                    </svg>
+                  </div>
+                  <p id="total-pnl" class="text-2xl font-bold mb-1">¥0</p>
+                  <span id="total-pnl-caption" class="text-xs text-secondary">DB保持期間内</span>
+                </div>
+              </div>
+              <!-- Net P&L (Realized + Unrealized) -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">総評価損益</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M10 2l2.5 5.5L18 8l-4 3.9L15 18l-5-2.8L5 18l1-6.1L2 8l5.5-.5L10 2z" />
+                    </svg>
+                  </div>
+                  <p id="net-pnl" class="text-2xl font-bold mb-1">¥0</p>
+                  <span class="text-xs text-secondary">実現 + 含み(概算)</span>
+                </div>
+              </div>
+              <!-- Today's P&L -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">本日実現損益</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 5H9v5l4 2.5-.75-1.23L11 12V7z" />
+                    </svg>
+                  </div>
+                  <p id="today-pnl" class="text-2xl font-bold mb-1">¥0</p>
+                  <span class="text-xs text-secondary">本日(確定)</span>
+                </div>
+              </div>
+              <!-- Current Unrealized P&L -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">未実現損益</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M3 3h14v2H3V3zm0 4h10v2H3V7zm0 4h14v2H3v-2zm0 4h10v2H3v-2z" />
+                    </svg>
+                  </div>
+                  <p id="today-unrealized-pnl" class="text-2xl font-bold mb-1">¥0</p>
+                  <span id="today-unrealized-caption" class="text-xs text-secondary">建玉ベース</span>
+                </div>
+              </div>
+              <!-- Win Rate -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">勝率</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M10 2l2.4 7h7.6l-6 4.5 2.3 7-6.3-4.6L3.7 20.5 6 13.5 0 9h7.6z" />
+                    </svg>
+                  </div>
+                  <p id="win-rate" class="text-2xl font-bold mb-1">0%</p>
+                  <span class="text-xs text-secondary">勝率</span>
+                </div>
+              </div>
+              <!-- Total Trades -->
+              <div class="card stat-card">
+                <div class="card-body p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-secondary">取引回数</span>
+                    <svg class="icon-base text-disabled" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M2 17V9h4v8H2zM8 17V5h4v12H8zM14 17v-6h4v6h-4z" />
+                    </svg>
+                  </div>
+                  <p id="total-trades" class="text-2xl font-bold mb-1">-</p>
+                  <span class="text-xs text-secondary">累計</span>
+                </div>
+              </div>
+            </div>
+            <!-- System Status -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="text-base font-semibold">システム状態</h2>
+              </div>
+              <div class="card-body">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div>
+                    <p class="text-xs text-secondary mb-1">接続状態</p>
+                    <p id="credentials-status" class="text-sm font-bold">-</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-secondary mb-1">戦略</p>
+                    <p id="strategy" class="text-sm font-bold">-</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-secondary mb-1">稼働時間</p>
+                    <p id="uptime" class="text-sm font-bold">-</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-secondary mb-2">監視中の通貨ペア</p>
+                    <div id="monitoring-prices" class="space-y-1">
+                      <div class="text-secondary text-xs">読み込み中...</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- /page-dashboard -->
+
+          <!-- ── Page: Performance ── -->
+          <div id="page-performance" class="page-section hidden">
+            <div class="mb-6">
+              <h1 class="text-2xl font-bold">パフォーマンス</h1>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+              <!-- Balance -->
+              <div class="card flex flex-col">
+                <div class="card-header">
+                  <h2 class="text-base font-semibold">資産残高</h2>
+                </div>
+                <div class="card-body flex-1 overflow-y-auto">
+                  <table class="table table-sm w-full">
+                    <thead>
+                      <tr>
+                        <th>通貨</th>
+                        <th class="text-right">総量</th>
+                        <th class="text-right">利用可能</th>
+                        <th class="text-right">評価額(JPY)</th>
+                        <th class="text-right">構成比</th>
+                      </tr>
+                    </thead>
+                    <tbody id="balance-table">
+                      <tr><td colspan="5" class="text-center text-secondary py-6">読み込み中...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Risk Metrics -->
+              <div class="card flex flex-col">
+                <div class="card-header">
+                  <h2 class="text-base font-semibold">リスク指標</h2>
+                </div>
+                <div class="card-body">
+                  <div class="grid grid-cols-3 gap-4">
+                    <div class="tooltip tooltip-bottom" data-tooltip="リスク調整後リターンの指標。&#10;1.0 以上で良好、2.0 以上で優秀。&#10;値が高いほどリスクに対して&#10;効率良くリターンを得ている。">
+                      <p class="text-xs text-secondary mb-1">シャープレシオ</p>
+                      <p id="sharpe-ratio" class="text-2xl font-bold">-</p>
+                      <span class="text-xs text-secondary">目安: &gt;1.0</span>
+                    </div>
+                    <div class="tooltip tooltip-bottom" data-tooltip="総利益 ÷ 総損失の比率。&#10;1.5 以上で良好、2.0 以上で優秀。&#10;1.0 未満は損失が利益を上回る。">
+                      <p class="text-xs text-secondary mb-1">プロフィットファクター</p>
+                      <p id="profit-factor" class="text-2xl font-bold">-</p>
+                      <span class="text-xs text-secondary">目安: &gt;1.5</span>
+                    </div>
+                    <div class="tooltip tooltip-bottom" data-tooltip="資産のピークからの最大下落率。&#10;5% 以下が理想、10% 超は要注意。&#10;小さいほどリスク管理が良好。">
+                      <p class="text-xs text-secondary mb-1">最大ドローダウン</p>
+                      <p id="max-drawdown" class="text-2xl font-bold">-</p>
+                      <span class="text-xs text-secondary">小さいほど良い</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Daily P&L -->
+              <div class="card flex flex-col">
+                <div class="card-header">
+                  <h2 class="text-base font-semibold">日別損益</h2>
+                </div>
+                <div class="card-body flex-1 overflow-y-auto">
+                  <table class="table table-sm w-full">
+                    <thead>
+                      <tr>
+                        <th>日付</th>
+                        <th class="text-right">実現損益</th>
+                        <th class="text-right">勝率</th>
+                        <th class="text-right">決済数</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pnl-history-table">
+                      <tr><td colspan="4" class="text-center text-secondary py-6">読み込み中...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Total Asset Trend -->
+              <div class="card flex flex-col">
+                <div class="card-header">
+                  <h2 class="text-base font-semibold">資産推移(実現ベース)</h2>
+                </div>
+                <div class="card-body flex-1 overflow-y-auto">
+                  <table class="table table-sm w-full">
+                    <thead>
+                      <tr>
+                        <th>日付</th>
+                        <th class="text-right">実現ベース資産</th>
+                        <th class="text-right">前日比</th>
+                      </tr>
+                    </thead>
+                    <tbody id="asset-history-table">
+                      <tr><td colspan="3" class="text-center text-secondary py-6">読み込み中...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Open Positions -->
+              <div class="card flex flex-col md:col-span-2">
+                <div class="card-header">
+                  <h2 class="text-base font-semibold">建玉一覧</h2>
+                </div>
+                <div class="card-body flex-1 overflow-y-auto">
+                  <table class="table table-sm w-full">
+                    <thead>
+                      <tr>
+                        <th>通貨ペア</th>
+                        <th class="text-right">数量</th>
+                        <th class="text-right">平均取得</th>
+                        <th class="text-right">現在値</th>
+                        <th class="text-right">未実現損益</th>
+                        <th class="text-right">騰落率</th>
+                      </tr>
+                    </thead>
+                    <tbody id="open-positions-table">
+                      <tr><td colspan="6" class="text-center text-secondary py-6">読み込み中...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Symbol Performance -->
+              <div class="card flex flex-col md:col-span-2">
+                <div class="card-header">
+                  <h2 class="text-base font-semibold">銘柄別 実現損益</h2>
+                  <span id="symbol-performance-caption" class="text-xs text-secondary">全期間</span>
+                </div>
+                <div class="card-body flex-1 overflow-y-auto">
+                  <table class="table table-sm w-full">
+                    <thead>
+                      <tr>
+                        <th>通貨ペア</th>
+                        <th class="text-right">決済数</th>
+                        <th class="text-right">勝率</th>
+                        <th class="text-right">実現損益(JPY)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="symbol-performance-table">
+                      <tr><td colspan="4" class="text-center text-secondary py-6">読み込み中...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- /page-performance -->
+
+          <!-- ── Page: Trade History ── -->
+          <div id="page-trades" class="page-section hidden">
+            <div class="mb-6">
+              <h1 class="text-2xl font-bold">取引履歴</h1>
+            </div>
+            <div class="card">
+              <div class="card-body overflow-x-auto">
+                <table class="table table-sm w-full">
+                  <thead>
+                    <tr>
+                      <th>日時</th>
+                      <th>通貨ペア</th>
+                      <th>売買</th>
+                      <th class="text-right">価格</th>
+                      <th class="text-right">数量</th>
+                      <th class="text-right">手数料</th>
+                      <th class="text-right">実現損益</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trades-table">
+                    <tr><td colspan="7" class="text-center text-secondary py-6">読み込み中...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <!-- /page-trades -->
+
+          <!-- ── Page: System Logs ── -->
+          <div id="page-logs" class="page-section hidden">
+            <div class="mb-6">
+              <h1 class="text-2xl font-bold">システムログ</h1>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <h2 class="text-base font-semibold">ログ</h2>
+                  <div class="flex gap-2">
+                    <select id="log-level-filter" class="form-control form-select form-select-sm w-auto">
+                      <option value="">全レベル</option>
+                      <option value="DEBUG">デバッグ</option>
+                      <option value="INFO">情報</option>
+                      <option value="WARN">警告</option>
+                      <option value="ERROR">エラー</option>
+                    </select>
+                    <select id="log-category-filter" class="form-control form-select form-select-sm w-auto">
+                      <option value="">全カテゴリ</option>
+                      <option value="system">システム</option>
+                      <option value="trading">取引</option>
+                      <option value="api">API</option>
+                      <option value="strategy">戦略</option>
+                      <option value="ui">UI</option>
+                      <option value="data">データ</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body overflow-y-auto">
+                <div id="logs-container" class="space-y-1 font-mono text-xs">
+                  <div class="text-center text-secondary py-6">読み込み中...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- /page-logs -->
+
+        </div>
+        <!-- /dashboard-content -->
+      </div>
+      <!-- /dashboard-main -->
+    </div>
+    <!-- /dashboard -->
+
+    <script src="script.js?v=20260529"></script>
+  </body>
+</html>
